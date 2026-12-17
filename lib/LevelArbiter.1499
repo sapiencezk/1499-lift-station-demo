@@ -1,4 +1,4 @@
-(* Wet-well lead/lag pump staging arbiter with wear alternation and emergency stop *)
+(* Wet-well lead/lag pump staging arbiter with wear alternation, fault failover, and emergency stop *)
 FUNCTION_BLOCK LevelArbiter
   EVENT_INPUT
     SAMPLE WITH LevelPct;
@@ -29,6 +29,7 @@ FUNCTION_BLOCK LevelArbiter
     FLIP_LEAD : FLIP_ALG -> STAGE_CNF;
     LATCH_ESTOP : ESTOP_ALG -> PumpA.CMD, -> PumpB.CMD, -> STAGE_CNF;
     RELEASE_ESTOP : CLEAR_ESTOP_ALG -> STAGE_CNF;
+    HANDLE_FBK : FAILOVER_ALG -> PumpA.CMD, -> PumpB.CMD, -> STAGE_CNF;
   END_STATES
   EC_TRANSITIONS
     READY TO EVAL_LEVEL := SAMPLE;
@@ -39,6 +40,9 @@ FUNCTION_BLOCK LevelArbiter
     LATCH_ESTOP TO READY := 1;
     READY TO RELEASE_ESTOP := CLEAR_ESTOP;
     RELEASE_ESTOP TO READY := 1;
+    READY TO HANDLE_FBK := PumpA.FBK [PumpA.Faulted AND PumpA.RunReq AND NOT EstopActive];
+    READY TO HANDLE_FBK := PumpB.FBK [PumpB.Faulted AND PumpB.RunReq AND NOT EstopActive];
+    HANDLE_FBK TO READY := 1;
   END_TRANSITIONS
   ALGORITHM EVAL_ALG IN ST :
     WellLevelPct := LevelPct;
@@ -49,21 +53,37 @@ FUNCTION_BLOCK LevelArbiter
       PumpB.RunReq := FALSE;
       PumpB.TargetSpeed := 0;
     ELSIF LevelPct >= 75 THEN
-      PumpA.RunReq := TRUE;
-      PumpA.TargetSpeed := 100;
-      PumpB.RunReq := TRUE;
-      PumpB.TargetSpeed := 100;
+      PumpA.RunReq := NOT PumpA.Faulted;
+      IF PumpA.RunReq THEN
+        PumpA.TargetSpeed := 100;
+      ELSE
+        PumpA.TargetSpeed := 0;
+      END_IF;
+      PumpB.RunReq := NOT PumpB.Faulted;
+      IF PumpB.RunReq THEN
+        PumpB.TargetSpeed := 100;
+      ELSE
+        PumpB.TargetSpeed := 0;
+      END_IF;
     ELSIF LevelPct >= 45 THEN
-      IF NOT LeadIsPump2 THEN
-        PumpA.RunReq := TRUE;
-        PumpA.TargetSpeed := 75;
+      IF (NOT LeadIsPump2 AND NOT PumpA.Faulted) OR PumpB.Faulted THEN
+        PumpA.RunReq := NOT PumpA.Faulted;
+        IF PumpA.RunReq THEN
+          PumpA.TargetSpeed := 75;
+        ELSE
+          PumpA.TargetSpeed := 0;
+        END_IF;
         PumpB.RunReq := FALSE;
         PumpB.TargetSpeed := 0;
       ELSE
         PumpA.RunReq := FALSE;
         PumpA.TargetSpeed := 0;
-        PumpB.RunReq := TRUE;
-        PumpB.TargetSpeed := 75;
+        PumpB.RunReq := NOT PumpB.Faulted;
+        IF PumpB.RunReq THEN
+          PumpB.TargetSpeed := 75;
+        ELSE
+          PumpB.TargetSpeed := 0;
+        END_IF;
       END_IF;
     END_IF;
   END_ALGORITHM
@@ -79,5 +99,23 @@ FUNCTION_BLOCK LevelArbiter
   END_ALGORITHM
   ALGORITHM CLEAR_ESTOP_ALG IN ST :
     EstopActive := FALSE;
+  END_ALGORITHM
+  ALGORITHM FAILOVER_ALG IN ST :
+    IF PumpA.Faulted AND PumpA.RunReq THEN
+      PumpA.RunReq := FALSE;
+      PumpA.TargetSpeed := 0;
+      IF NOT PumpB.Faulted THEN
+        PumpB.RunReq := TRUE;
+        PumpB.TargetSpeed := 75;
+      END_IF;
+    END_IF;
+    IF PumpB.Faulted AND PumpB.RunReq THEN
+      PumpB.RunReq := FALSE;
+      PumpB.TargetSpeed := 0;
+      IF NOT PumpA.Faulted THEN
+        PumpA.RunReq := TRUE;
+        PumpA.TargetSpeed := 75;
+      END_IF;
+    END_IF;
   END_ALGORITHM
 END_FUNCTION_BLOCK
