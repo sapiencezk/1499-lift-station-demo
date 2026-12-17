@@ -1,0 +1,17 @@
+(* Operator HMI Service Interface Function Block for wet-well supervisory status *)
+FUNCTION_BLOCK WellMonitor_HMI
+  EVENT_INPUT
+    REQ WITH WellLevelPct, LeadIsPump2, HighAlarm, EstopActive;
+  END_EVENT
+  EVENT_OUTPUT
+    CMD_ALTERNATE;
+    CMD_ESTOP;
+    CMD_CLEAR_ESTOP;
+  END_EVENT
+  VAR_INPUT
+    WellLevelPct : UINT := 0;
+    LeadIsPump2 : BOOL := FALSE;
+    HighAlarm : BOOL := FALSE;
+    EstopActive : BOOL := FALSE;
+  END_VAR
+END_FUNCTION_BLOCK

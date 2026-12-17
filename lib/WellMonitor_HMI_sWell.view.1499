@@ -1,0 +1,11 @@
+(* Wet-well level and lead/lag supervisory faceplate *)
+VIEW sWell : FACEPLATE OF WellMonitor_HMI
+  SIZE 280 x 220;
+  BAR levelBar AT 16,24 SIZE 40 x 168 READ WellLevelPct RANGE 0 .. 100 LIMITS (L := 20, H := 75, HH := 90) STYLE tank;
+  VALUE levelReadout AT 76,24 SIZE 110 x 24 READ WellLevelPct UNIT '%';
+  INDICATOR highAlarmLed AT 196,24 SIZE 24 x 24 READ HighAlarm ANIMATE blink := T#500ms;
+  INDICATOR estopLed AT 232,24 SIZE 24 x 24 READ EstopActive;
+  BUTTON altBtn 'Swap Lead/Lag' AT 76,72 SIZE 184 x 34 FIRE CMD_ALTERNATE ENABLED WHEN NOT EstopActive;
+  BUTTON estopBtn 'E-Stop' AT 76,118 SIZE 184 x 34 FIRE CMD_ESTOP;
+  BUTTON clearBtn 'Release E-Stop' AT 76,160 SIZE 184 x 32 FIRE CMD_CLEAR_ESTOP VISIBLE WHEN EstopActive;
+END_VIEW

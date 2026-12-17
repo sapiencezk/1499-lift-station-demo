@@ -1,0 +1,95 @@
+(* Variable-speed submersible pump drive with AUTO/HAND selector and latched overload fault *)
+FUNCTION_BLOCK PumpDrive
+  EVENT_INPUT
+    START_HAND;
+    STOP_HAND;
+    SET_AUTO;
+    TRIP_OVERLOAD;
+    RESET_FAULT;
+  END_EVENT
+  EVENT_OUTPUT
+    CNF WITH IsRunning, IsFaulted, AutoMode, SpeedPct;
+  END_EVENT
+  VAR_OUTPUT
+    IsRunning : BOOL := FALSE;
+    IsFaulted : BOOL := FALSE;
+    AutoMode : BOOL := TRUE;
+    SpeedPct : UINT := 0;
+  END_VAR
+  SOCKETS
+    DriveLink : IPumpLink;
+  END_SOCKETS
+  EC_STATES
+    READY;
+    APPLY_AUTO_CMD : AUTO_CMD_ALG -> DriveLink.FBK, -> CNF;
+    ENTER_HAND_RUN : HAND_START_ALG -> DriveLink.FBK, -> CNF;
+    ENTER_HAND_STOP : HAND_STOP_ALG -> DriveLink.FBK, -> CNF;
+    RETURN_AUTO : SET_AUTO_ALG -> DriveLink.FBK, -> CNF;
+    LATCH_FAULT : FAULT_ALG -> DriveLink.FBK, -> CNF;
+    CLEAR_FAULT : RESET_ALG -> DriveLink.FBK, -> CNF;
+  END_STATES
+  EC_TRANSITIONS
+    READY TO APPLY_AUTO_CMD := DriveLink.CMD [AutoMode AND NOT IsFaulted];
+    APPLY_AUTO_CMD TO READY := 1;
+    READY TO ENTER_HAND_RUN := START_HAND [NOT IsFaulted];
+    ENTER_HAND_RUN TO READY := 1;
+    READY TO ENTER_HAND_STOP := STOP_HAND [NOT IsFaulted];
+    ENTER_HAND_STOP TO READY := 1;
+    READY TO RETURN_AUTO := SET_AUTO [NOT IsFaulted];
+    RETURN_AUTO TO READY := 1;
+    READY TO LATCH_FAULT := TRIP_OVERLOAD;
+    LATCH_FAULT TO READY := 1;
+    READY TO CLEAR_FAULT := RESET_FAULT [IsFaulted];
+    CLEAR_FAULT TO READY := 1;
+  END_TRANSITIONS
+  ALGORITHM AUTO_CMD_ALG IN ST :
+    IsRunning := DriveLink.RunReq;
+    IF DriveLink.RunReq THEN
+      SpeedPct := DriveLink.TargetSpeed;
+    ELSE
+      SpeedPct := 0;
+    END_IF;
+    DriveLink.Active := IsRunning;
+    DriveLink.Faulted := IsFaulted;
+  END_ALGORITHM
+  ALGORITHM HAND_START_ALG IN ST :
+    AutoMode := FALSE;
+    IsRunning := TRUE;
+    SpeedPct := 60;
+    DriveLink.Active := TRUE;
+    DriveLink.Faulted := FALSE;
+  END_ALGORITHM
+  ALGORITHM HAND_STOP_ALG IN ST :
+    AutoMode := FALSE;
+    IsRunning := FALSE;
+    SpeedPct := 0;
+    DriveLink.Active := FALSE;
+    DriveLink.Faulted := FALSE;
+  END_ALGORITHM
+  ALGORITHM SET_AUTO_ALG IN ST :
+    AutoMode := TRUE;
+    IsRunning := DriveLink.RunReq;
+    IF DriveLink.RunReq THEN
+      SpeedPct := DriveLink.TargetSpeed;
+    ELSE
+      SpeedPct := 0;
+    END_IF;
+    DriveLink.Active := IsRunning;
+    DriveLink.Faulted := FALSE;
+  END_ALGORITHM
+  ALGORITHM FAULT_ALG IN ST :
+    IsFaulted := TRUE;
+    IsRunning := FALSE;
+    SpeedPct := 0;
+    DriveLink.Active := FALSE;
+    DriveLink.Faulted := TRUE;
+  END_ALGORITHM
+  ALGORITHM RESET_ALG IN ST :
+    IsFaulted := FALSE;
+    IsRunning := FALSE;
+    AutoMode := TRUE;
+    SpeedPct := 0;
+    DriveLink.Active := FALSE;
+    DriveLink.Faulted := FALSE;
+  END_ALGORITHM
+END_FUNCTION_BLOCK

@@ -1,0 +1,2 @@
+(* Wet-well hydraulic level operating bands *)
+TYPE WellBand : (BAND_LOW, BAND_LEAD, BAND_LAG, BAND_HIGH); END_TYPE

@@ -1,0 +1,45 @@
+(* Classifies raw wet-well level percentage into hydraulic staging bands and high-water alarm *)
+FUNCTION_BLOCK WellClassifier
+  EVENT_INPUT
+    MEASURE WITH RawLevelPct;
+  END_EVENT
+  EVENT_OUTPUT
+    CLASSIFIED WITH LevelPct, Band, HighAlarm;
+  END_EVENT
+  VAR_INPUT
+    RawLevelPct : UINT := 0;
+  END_VAR
+  VAR_OUTPUT
+    LevelPct : UINT := 0;
+    Band : WellBand := BAND_LOW;
+    HighAlarm : BOOL := FALSE;
+  END_VAR
+  EC_STATES
+    READY;
+    EVAL_BAND : CLASSIFY_ALG -> CLASSIFIED;
+  END_STATES
+  EC_TRANSITIONS
+    READY TO EVAL_BAND := MEASURE;
+    EVAL_BAND TO READY := 1;
+  END_TRANSITIONS
+  ALGORITHM CLASSIFY_ALG IN ST :
+    IF RawLevelPct > 100 THEN
+      LevelPct := 100;
+    ELSE
+      LevelPct := RawLevelPct;
+    END_IF;
+    IF LevelPct >= 90 THEN
+      Band := BAND_HIGH;
+      HighAlarm := TRUE;
+    ELSIF LevelPct >= 75 THEN
+      Band := BAND_LAG;
+      HighAlarm := FALSE;
+    ELSIF LevelPct >= 45 THEN
+      Band := BAND_LEAD;
+      HighAlarm := FALSE;
+    ELSE
+      Band := BAND_LOW;
+      HighAlarm := FALSE;
+    END_IF;
+  END_ALGORITHM
+END_FUNCTION_BLOCK

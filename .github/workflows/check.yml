@@ -1,0 +1,29 @@
+name: ErrorHalt Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  qualify:
+    name: Buildtime, HMI & FORTE Check (Starter)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ErrorHalt (Free Starter)
+        run: |
+          curl -fsSL https://errorhalt.com/install.sh | sh
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Qualify .1499, VIEW v1 & FORTE rules
+        run: errorhalt check --forte
+
+      - name: Verify behavioral WellClassifier spec via block discovery
+        run: errorhalt find --passes specs/WellClassifier.spec
+
+      - name: Export Eclipse 4diac XML, FORTE .fboot & native bundle
+        run: |
+          errorhalt export --4diac-out dist/4diac --fboot dist/station.fboot --forte
+          errorhalt export --out dist/bundle

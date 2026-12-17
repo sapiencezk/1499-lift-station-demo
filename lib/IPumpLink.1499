@@ -1,0 +1,17 @@
+(* Bidirectional command and feedback link between a staging arbiter (PLUG) and pump drive (SOCKET) *)
+ADAPTER IPumpLink
+  EVENT_INPUT
+    FBK WITH Active, Faulted;
+  END_EVENT
+  EVENT_OUTPUT
+    CMD WITH RunReq, TargetSpeed;
+  END_EVENT
+  VAR_INPUT
+    Active : BOOL := FALSE;
+    Faulted : BOOL := FALSE;
+  END_VAR
+  VAR_OUTPUT
+    RunReq : BOOL := FALSE;
+    TargetSpeed : UINT := 0;
+  END_VAR
+END_ADAPTER
