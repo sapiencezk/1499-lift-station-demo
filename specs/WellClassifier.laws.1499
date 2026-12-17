@@ -1,0 +1,27 @@
+LAWS WellClassifierSuite FOR FUNCTION_BLOCK WellClassifier
+  (* Behavioral contract for wet-well level clamping and high-water alarm *)
+
+  INVARIANT QuiescentAtReady:
+    STATE = READY;
+
+  INVARIANT ClampedRange:
+    LevelPct <= 100;
+
+  INVARIANT HighAlarmConsistent:
+    HighAlarm = (LevelPct >= 90);
+
+  LAW ClampsOverRange:
+    WHEN RawLevelPct > 100
+    ON MEASURE(RawLevelPct) -> CLASSIFIED(LevelPct' = 100 AND HighAlarm' = TRUE);
+
+  LAW NormalRangePassesThrough:
+    WHEN RawLevelPct < 90
+    ON MEASURE(RawLevelPct) -> CLASSIFIED(LevelPct' = RawLevelPct AND HighAlarm' = FALSE);
+
+  LAW HighWaterTripsAlarm:
+    WHEN RawLevelPct >= 90 AND RawLevelPct <= 100
+    ON MEASURE(RawLevelPct) -> CLASSIFIED(LevelPct' = RawLevelPct AND HighAlarm' = TRUE);
+
+  BOUND QuiescentInTwoSteps:
+    MAX_CROSSINGS <= 2 AND NO_REFUSAL;
+END_LAWS

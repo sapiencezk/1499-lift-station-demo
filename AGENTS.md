@@ -7,3 +7,4 @@ When writing or modifying IEC 61499 control and HMI logic in this repository:
 - Run `errorhalt check --forte` after every change (`< 50 ms` Buildtime, HMI pin-binding, FORTE, and workspace coherence qualification).
 - Run `errorhalt inspect` or `errorhalt find` to explore available blocks and verify interfaces before wiring new instances.
 - Preview and export artifacts cleanly with `errorhalt export --4diac-out dist/4diac --fboot dist/station.fboot --forte` or `errorhalt export --out dist/bundle`.
+- Never modify human-locked `specs/*.laws.1499`, `specs/*.spec`, or `specs/*.laws.lock.json` files; if you have ErrorHalt Pro, verify behavioral & HMI contracts with `errorhalt check lib src --laws specs/<Suite>.laws.1499 --all`.

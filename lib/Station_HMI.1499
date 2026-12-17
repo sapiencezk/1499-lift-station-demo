@@ -1,0 +1,19 @@
+(* Operator HMI Service Interface Function Block for the dual-pump lift station *)
+FUNCTION_BLOCK Station_HMI
+  EVENT_INPUT
+    REQ WITH WellLevelPct, HighAlarm, EstopActive, Pump1Running, Pump1Faulted, Pump2Running, Pump2Faulted;
+  END_EVENT
+  EVENT_OUTPUT
+    CMD_ESTOP;
+    CMD_CLEAR_ESTOP;
+  END_EVENT
+  VAR_INPUT
+    WellLevelPct : UINT := 0;
+    HighAlarm : BOOL := FALSE;
+    EstopActive : BOOL := FALSE;
+    Pump1Running : BOOL := FALSE;
+    Pump1Faulted : BOOL := FALSE;
+    Pump2Running : BOOL := FALSE;
+    Pump2Faulted : BOOL := FALSE;
+  END_VAR
+END_FUNCTION_BLOCK

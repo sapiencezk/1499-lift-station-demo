@@ -1,0 +1,36 @@
+LAWS PumpDriveSuite FOR FUNCTION_BLOCK PumpDrive
+  (* Safety latch and speed-zero contract for a variable-speed submersible pump drive *)
+
+  INVARIANT QuiescentAtReady:
+    STATE = READY;
+
+  INVARIANT FaultedNeverRuns:
+    NOT (IsFaulted AND IsRunning);
+
+  INVARIANT StoppedZeroSpeed:
+    IsRunning OR (SpeedPct = 0);
+
+  LAW OverloadStopsAndLatches:
+    ON TRIP_OVERLOAD -> DriveLink.FBK, HMI_UPD(
+      IsFaulted' = TRUE AND IsRunning' = FALSE AND SpeedPct' = 0
+    );
+
+  LAW HandStartBlockedWhileFaulted:
+    WHEN IsFaulted
+    ON START_HAND -> NULL(IsRunning' = FALSE AND IsFaulted' = TRUE);
+
+  LAW HandRunSetsSpeed:
+    WHEN NOT IsFaulted
+    ON START_HAND -> DriveLink.FBK, CNF(
+      IsRunning' = TRUE AND AutoMode' = FALSE AND SpeedPct' = 60
+    );
+
+  LAW ResetClearsFault:
+    WHEN IsFaulted
+    ON RESET_FAULT -> DriveLink.FBK, CNF(
+      IsFaulted' = FALSE AND IsRunning' = FALSE AND AutoMode' = TRUE AND SpeedPct' = 0
+    );
+
+  BOUND QuiescentInTwoSteps:
+    MAX_CROSSINGS <= 2 AND NO_REFUSAL;
+END_LAWS

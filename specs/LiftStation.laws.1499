@@ -1,0 +1,15 @@
+LAWS LiftStationSuite FOR SYSTEM LiftStation
+  (* System-wide turn bounds and control-to-screen HMI proofs *)
+
+  INVARIANT HighAlarmBadgeVisible:
+    VIEW_VISIBLE(sOverview.stationCard.highAlarmLed) = StationHmi.HighAlarm;
+
+  INVARIANT EstopBannerVisibleOnlyOnEstop:
+    VIEW_VISIBLE(sOverview.stationCard.estopBanner) = StationHmi.EstopActive;
+
+  INVARIANT EstopButtonDisabledWhenActive:
+    (NOT StationHmi.EstopActive) OR (NOT VIEW_ENABLED(sOverview.stationCard.estopBtn));
+
+  BOUND StationTurnBounds:
+    MAX_CROSSINGS <= 8 AND MAX_QUEUE <= 16 AND NO_REFUSAL;
+END_LAWS

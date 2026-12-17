@@ -1,8 +1,8 @@
 # 1499 Lift Station Demo
 
-A minimal, zero-XML **IEC 61499** control + HMI reference project authored in plain-text `.1499` and `VIEW` v1 and qualified with [**ErrorHalt**](https://errorhalt.com) (**Free Starter** tier — no license key required).
+A minimal, zero-XML **IEC 61499** control + HMI reference project authored in plain-text `.1499` and `VIEW` v1 and qualified with [**ErrorHalt**](https://errorhalt.com) (**Free Starter** tier — no license key required; optional **Pro** behavioral & HMI `*.laws.1499` proofs included in `specs/`).
 
-Instead of checking thousands of lines of brittle vendor XML into Git, the entire dual-pump wet-well lift station—derived types, typed adapter bus, Execution Control Charts (ECC), Structured Text algorithms, technical HTML documentation, operator faceplates, and system topology—lives in ~350 lines of clean, diff-friendly source files.
+Instead of checking thousands of lines of brittle vendor XML into Git, the entire dual-pump wet-well lift station—derived types, typed adapter bus, Execution Control Charts (ECC), Structured Text algorithms, technical HTML documentation, operator faceplate, system topology, and formal safety contracts—lives in ~350 lines of clean, diff-friendly source files.
 
 ---
 
@@ -11,24 +11,20 @@ Instead of checking thousands of lines of brittle vendor XML into Git, the entir
 ```mermaid
 flowchart LR
   subgraph HMI["Operator Overview Screen (sOverview)"]
-    WH["WellMonitor_HMI\n(sWell Faceplate)"]
-    P1H["PumpDrive_HMI\n(sCard Faceplate)"]
-    P2H["PumpDrive_HMI\n(sCard Faceplate)"]
+    SH["Station_HMI\n(sPanel Faceplate)"]
   end
 
   subgraph PLC["StationPLC · ControlRes"]
-    SEN["Sensor : WellClassifier"]
-    ARB["Arbiter : LevelArbiter\nLead/Lag + Failover"]
+    ARB["Arbiter : LevelArbiter\nLead/Lag + E-Stop"]
     P1["Pump1 : PumpDrive"]
     P2["Pump2 : PumpDrive"]
   end
 
-  SEN -->|"CLASSIFIED (LevelPct)"| ARB
   ARB <-->|"IPumpLink (PumpA)"| P1
   ARB <-->|"IPumpLink (PumpB)"| P2
-  ARB <--> WH
-  P1 <--> P1H
-  P2 <--> P2H
+  ARB <--> SH
+  P1 --> SH
+  P2 --> SH
 ```
 
 ---
@@ -49,15 +45,16 @@ flowchart LR
 │   ├── LevelArbiter.html                  # Technical HTML doc sidecar
 │   ├── PumpDrive.1499                     # Variable-speed pump Basic FB with overload latch
 │   ├── PumpDrive.html                     # Technical HTML doc sidecar
-│   ├── PumpDrive_HMI.1499                 # Operator SIFB boundary for a single pump
-│   ├── PumpDrive_HMI_sCard.view.1499      # Reusable VIEW v1 FACEPLATE card
-│   ├── WellMonitor_HMI.1499               # Operator SIFB boundary for wet-well supervision
-│   └── WellMonitor_HMI_sWell.view.1499    # Reusable VIEW v1 wet-well FACEPLATE
+│   ├── Station_HMI.1499                   # Operator SIFB boundary for the lift station
+│   └── Station_HMI_sPanel.view.1499       # Reusable VIEW v1 FACEPLATE panel
 ├── src/                                   # Application & deployment topology
 │   ├── LiftStation.1499                   # SYSTEM, APPLICATION, ADAPTER_CONNECTIONS & MAPPINGS
-│   └── LiftStation_sOverview.view.1499    # VIEW v1 SCREEN composing all three faceplates
+│   └── LiftStation_sOverview.view.1499    # VIEW v1 SCREEN binding Station_HMI.sPanel
 └── specs/
-    └── WellClassifier.spec                # Executable IEC 61499 SERVICE sequence trace
+    ├── WellClassifier.spec                # Executable IEC 61499 SERVICE sequence trace
+    ├── WellClassifier.laws.1499           # Locked FB behavioral contract (Pro)
+    ├── PumpDrive.laws.1499                # Locked FB overload-latch contract (Pro)
+    └── LiftStation.laws.1499              # Locked SYSTEM + VIEW_VISIBLE/VIEW_ENABLED HMI contract (Pro + HMI Pack)
 ```
 
 ---
@@ -97,6 +94,11 @@ errorhalt inspect
 # Find blocks in lib/ matching an adapter port or passing a behavioral SERVICE trace
 errorhalt find --fits Pump1.DriveLink
 errorhalt find --passes specs/WellClassifier.spec
+
+# Syntax-check the locked law suites (free in Starter)
+errorhalt parse specs/WellClassifier.laws.1499
+errorhalt parse specs/PumpDrive.laws.1499
+errorhalt parse specs/LiftStation.laws.1499
 ```
 
 ### 4. Export to Eclipse 4diac / FORTE & Native Bundle
@@ -110,6 +112,21 @@ errorhalt export --4diac-out dist/4diac --fboot dist/station.fboot --forte
 
 # Export native control + HMI bundle
 errorhalt export --out dist/bundle
+```
+
+---
+
+## Optional: Formal Behavioral & HMI Proofs (ErrorHalt Pro)
+
+All three `specs/*.laws.1499` suites are pre-locked (`*.laws.lock.json`). With **ErrorHalt Pro** (and the **HMI Pack** for `VIEW_VISIBLE`/`VIEW_ENABLED` screen predicates), you can formally prove every safety and HMI obligation with Z3:
+
+```bash
+# Single-FB behavioral proofs (ErrorHalt Pro)
+errorhalt check lib --laws specs/WellClassifier.laws.1499 --all
+errorhalt check lib --laws specs/PumpDrive.laws.1499 --all
+
+# System-wide + control-to-screen HMI proof (ErrorHalt Pro + HMI Pack)
+errorhalt check lib src --laws specs/LiftStation.laws.1499 --all
 ```
 
 ---

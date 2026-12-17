@@ -8,6 +8,7 @@ FUNCTION_BLOCK PumpDrive
     RESET_FAULT;
   END_EVENT
   EVENT_OUTPUT
+    HMI_UPD WITH IsRunning, IsFaulted, AutoMode, SpeedPct;
     CNF WITH IsRunning, IsFaulted, AutoMode, SpeedPct;
   END_EVENT
   VAR_OUTPUT
@@ -21,11 +22,11 @@ FUNCTION_BLOCK PumpDrive
   END_SOCKETS
   EC_STATES
     READY;
-    APPLY_AUTO_CMD : AUTO_CMD_ALG -> DriveLink.FBK, -> CNF;
+    APPLY_AUTO_CMD : AUTO_CMD_ALG -> HMI_UPD;
     ENTER_HAND_RUN : HAND_START_ALG -> DriveLink.FBK, -> CNF;
     ENTER_HAND_STOP : HAND_STOP_ALG -> DriveLink.FBK, -> CNF;
     RETURN_AUTO : SET_AUTO_ALG -> DriveLink.FBK, -> CNF;
-    LATCH_FAULT : FAULT_ALG -> DriveLink.FBK, -> CNF;
+    LATCH_FAULT : FAULT_ALG -> DriveLink.FBK, -> HMI_UPD;
     CLEAR_FAULT : RESET_ALG -> DriveLink.FBK, -> CNF;
   END_STATES
   EC_TRANSITIONS

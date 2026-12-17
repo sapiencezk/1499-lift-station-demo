@@ -1,7 +1,5 @@
-(* Main operator overview screen composing wet-well and dual pump faceplates *)
+(* Main operator overview screen binding the lift station supervisory panel *)
 VIEW sOverview : SCREEN OF APPLICATION LiftStationApp
-  SIZE 1008 x 280;
-  USE WellMonitor_HMI.sWell AS wellCard AT 24,24 SIZE 280 x 220 BIND WellHmi;
-  USE PumpDrive_HMI.sCard AS pump1Card AT 324,24 SIZE 320 x 220 BIND Pump1Hmi;
-  USE PumpDrive_HMI.sCard AS pump2Card AT 664,24 SIZE 320 x 220 BIND Pump2Hmi;
+  SIZE 568 x 288;
+  USE Station_HMI.sPanel AS stationCard AT 24,24 SIZE 520 x 240 BIND StationHmi;
 END_VIEW

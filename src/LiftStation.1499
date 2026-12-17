@@ -2,47 +2,24 @@
 SYSTEM LiftStation
   APPLICATION LiftStationApp
     FBS
-      Sensor : WellClassifier;
       Arbiter : LevelArbiter;
       Pump1 : PumpDrive;
       Pump2 : PumpDrive;
-      WellHmi : WellMonitor_HMI;
-      Pump1Hmi : PumpDrive_HMI;
-      Pump2Hmi : PumpDrive_HMI;
+      StationHmi : Station_HMI;
     END_FBS
     EVENT_CONNECTIONS
-      Sensor.CLASSIFIED TO Arbiter.SAMPLE;
-      Arbiter.STAGE_CNF TO WellHmi.REQ;
-      WellHmi.CMD_ALTERNATE TO Arbiter.ALTERNATE;
-      WellHmi.CMD_ESTOP TO Arbiter.ESTOP;
-      WellHmi.CMD_CLEAR_ESTOP TO Arbiter.CLEAR_ESTOP;
-
-      Pump1.CNF TO Pump1Hmi.REQ;
-      Pump1Hmi.CMD_AUTO TO Pump1.SET_AUTO;
-      Pump1Hmi.CMD_HAND_START TO Pump1.START_HAND;
-      Pump1Hmi.CMD_HAND_STOP TO Pump1.STOP_HAND;
-      Pump1Hmi.CMD_RESET TO Pump1.RESET_FAULT;
-
-      Pump2.CNF TO Pump2Hmi.REQ;
-      Pump2Hmi.CMD_AUTO TO Pump2.SET_AUTO;
-      Pump2Hmi.CMD_HAND_START TO Pump2.START_HAND;
-      Pump2Hmi.CMD_HAND_STOP TO Pump2.STOP_HAND;
-      Pump2Hmi.CMD_RESET TO Pump2.RESET_FAULT;
+      Arbiter.WELL_UPD TO StationHmi.REQ;
+      StationHmi.CMD_ESTOP TO Arbiter.ESTOP;
+      StationHmi.CMD_CLEAR_ESTOP TO Arbiter.CLEAR_ESTOP;
     END_CONNECTIONS
     DATA_CONNECTIONS
-      Sensor.LevelPct TO Arbiter.LevelPct;
-      Arbiter.WellLevelPct TO WellHmi.WellLevelPct;
-      Arbiter.LeadIsPump2 TO WellHmi.LeadIsPump2;
-      Arbiter.HighAlarm TO WellHmi.HighAlarm;
-      Arbiter.EstopActive TO WellHmi.EstopActive;
-
-      Pump1.IsRunning TO Pump1Hmi.IsRunning;
-      Pump1.IsFaulted TO Pump1Hmi.IsFaulted;
-      Pump1.SpeedPct TO Pump1Hmi.SpeedPct;
-
-      Pump2.IsRunning TO Pump2Hmi.IsRunning;
-      Pump2.IsFaulted TO Pump2Hmi.IsFaulted;
-      Pump2.SpeedPct TO Pump2Hmi.SpeedPct;
+      Arbiter.WellLevelPct TO StationHmi.WellLevelPct;
+      Arbiter.HighAlarm TO StationHmi.HighAlarm;
+      Arbiter.EstopActive TO StationHmi.EstopActive;
+      Pump1.IsRunning TO StationHmi.Pump1Running;
+      Pump1.IsFaulted TO StationHmi.Pump1Faulted;
+      Pump2.IsRunning TO StationHmi.Pump2Running;
+      Pump2.IsFaulted TO StationHmi.Pump2Faulted;
     END_CONNECTIONS
     ADAPTER_CONNECTIONS
       Arbiter.PumpA TO Pump1.DriveLink;
@@ -54,12 +31,9 @@ SYSTEM LiftStation
     END_RESOURCE
   END_DEVICE
   MAPPINGS
-    Sensor ON StationPLC.ControlRes;
     Arbiter ON StationPLC.ControlRes;
     Pump1 ON StationPLC.ControlRes;
     Pump2 ON StationPLC.ControlRes;
-    WellHmi ON StationPLC.ControlRes;
-    Pump1Hmi ON StationPLC.ControlRes;
-    Pump2Hmi ON StationPLC.ControlRes;
+    StationHmi ON StationPLC.ControlRes;
   END_MAPPINGS
 END_SYSTEM

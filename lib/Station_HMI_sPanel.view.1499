@@ -1,0 +1,14 @@
+(* Reusable operator faceplate panel for the wet-well lift station *)
+VIEW sPanel : FACEPLATE OF Station_HMI
+  SIZE 520 x 240;
+  BAR levelBar AT 20,24 SIZE 44 x 180 READ WellLevelPct RANGE 0 .. 100 LIMITS (L := 20, H := 75, HH := 90) STYLE tank;
+  VALUE levelReadout AT 84,24 SIZE 120 x 24 READ WellLevelPct UNIT '%';
+  INDICATOR highAlarmLed AT 220,24 SIZE 24 x 24 READ HighAlarm VISIBLE WHEN HighAlarm ANIMATE blink := T#500ms;
+  INDICATOR estopBanner AT 260,24 SIZE 24 x 24 READ EstopActive VISIBLE WHEN EstopActive;
+  INDICATOR pump1RunLed AT 84,68 SIZE 24 x 24 READ Pump1Running;
+  INDICATOR pump1FaultLed AT 124,68 SIZE 24 x 24 READ Pump1Faulted ANIMATE blink := T#500ms;
+  INDICATOR pump2RunLed AT 184,68 SIZE 24 x 24 READ Pump2Running;
+  INDICATOR pump2FaultLed AT 224,68 SIZE 24 x 24 READ Pump2Faulted ANIMATE blink := T#500ms;
+  BUTTON estopBtn 'E-Stop' AT 84,124 SIZE 196 x 36 FIRE CMD_ESTOP ENABLED WHEN NOT EstopActive;
+  BUTTON clearBtn 'Release E-Stop' AT 296,124 SIZE 196 x 36 FIRE CMD_CLEAR_ESTOP;
+END_VIEW

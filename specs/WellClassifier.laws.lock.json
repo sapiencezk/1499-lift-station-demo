@@ -1,0 +1,19 @@
+{
+  "schema": "1499laws.lock.v0",
+  "suite": "WellClassifierSuite",
+  "target": {
+    "kind": "function_block",
+    "name": "WellClassifier"
+  },
+  "laws_file": "WellClassifier.laws.1499",
+  "laws_bytes": 831,
+  "laws_blake3": "974f1aeaaf2ce2194662ab1412d2c638c69035a9b7819c04bf3d56df57e95d97",
+  "canonical_blake3": "2062d99352e0e4ef8289773df06f9559262b5c323c1e2fd6b6755b60fcce4cf2",
+  "specs": [
+    {
+      "rel_path": "WellClassifier.spec",
+      "bytes": 391,
+      "blake3": "1f734eeaad418c0edd4bb2afc963dcc48f7f49422bb492b3f7303b65253ddaa8"
+    }
+  ]
+}

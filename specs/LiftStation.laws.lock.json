@@ -1,0 +1,12 @@
+{
+  "schema": "1499laws.lock.v0",
+  "suite": "LiftStationSuite",
+  "target": {
+    "kind": "system",
+    "name": "LiftStation"
+  },
+  "laws_file": "LiftStation.laws.1499",
+  "laws_bytes": 573,
+  "laws_blake3": "aa0330d06ea983f201acedb81132f2fdeb7729ff3c75145e7f07606a2be178e6",
+  "canonical_blake3": "4948945e38fd6f19c0bea41ac76bf538bf976fb94d697749614ecd7dab526631"
+}

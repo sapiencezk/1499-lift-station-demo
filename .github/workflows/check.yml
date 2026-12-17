@@ -20,6 +20,12 @@ jobs:
       - name: Qualify .1499, VIEW v1 & FORTE rules
         run: errorhalt check --forte
 
+      - name: Syntax-check behavioral law suites
+        run: |
+          errorhalt parse specs/WellClassifier.laws.1499
+          errorhalt parse specs/PumpDrive.laws.1499
+          errorhalt parse specs/LiftStation.laws.1499
+
       - name: Verify behavioral WellClassifier spec via block discovery
         run: errorhalt find --passes specs/WellClassifier.spec
 

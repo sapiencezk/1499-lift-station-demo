@@ -1,0 +1,12 @@
+{
+  "schema": "1499laws.lock.v0",
+  "suite": "PumpDriveSuite",
+  "target": {
+    "kind": "function_block",
+    "name": "PumpDrive"
+  },
+  "laws_file": "PumpDrive.laws.1499",
+  "laws_bytes": 1014,
+  "laws_blake3": "894b21f4e9bd0ab5aaecaf413f769e2fb98dd1165017671b0c5723113480bf6e",
+  "canonical_blake3": "cfdc59a63cf0cf8a447393d9813563c6bde5f37b2f940d3b32d53ccd917355a4"
+}
